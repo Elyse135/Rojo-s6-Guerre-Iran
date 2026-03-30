@@ -1,0 +1,38 @@
+# Dépendances
+/vendor/
+/node_modules/
+
+# Fichiers d'environnement
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+/logs/
+
+# Cache
+/cache/
+*.cache
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Uploads (garder le dossier mais pas les fichiers)
+/public/uploads/*
+!/public/uploads/.gitkeep
+
+# Docker volumes
+/db_data/
+
+# Fichiers temporaires
+*.tmp
+*.temp

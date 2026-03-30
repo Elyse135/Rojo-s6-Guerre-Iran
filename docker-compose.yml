@@ -1,0 +1,65 @@
+version: '3.8'
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: guerre_iran_web
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/var/www/html
+      - ./frontoffice/public/uploads:/var/www/html/frontoffice/public/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_NAME=guerre_iran
+      - DB_USER=postgres
+      - DB_PASSWORD=secret
+    networks:
+      - guerre_iran_network
+    restart: unless-stopped
+
+  db:
+    image: postgres:15-alpine
+    container_name: guerre_iran_db
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: guerre_iran
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: secret
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - guerre_iran_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d guerre_iran"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  adminer:
+    image: adminer:4
+    container_name: guerre_iran_adminer
+    ports:
+      - "8082:8080"
+    networks:
+      - guerre_iran_network
+    depends_on:
+      - db
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  guerre_iran_network:
+    driver: bridge
