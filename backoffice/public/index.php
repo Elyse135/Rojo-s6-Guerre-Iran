@@ -77,6 +77,7 @@ $router->get('/admin/logout', function() {
 });
 
 
+
 $router->get('/admin', function() use ($container) {
     requireAuth();
 
@@ -113,6 +114,98 @@ $router->get('/admin/articles/create', function() use ($container) {
     $errors = [];
 
     require BACKOFFICE_PATH . '/views/articles/form.php';
+});
+
+/**
+ * ARTICLES - Créer (traitement du formulaire)
+ */
+$router->post('/admin/articles/create', function() use ($container, $request) {
+    requireAuth();
+
+    $articleModel = $container->get('articleModel');
+    $categoryModel = $container->get('categoryModel');
+
+    $errors = [];
+
+    $title = trim($request->getInput('title', ''));
+    $content = $request->getInput('content', '');
+    $excerpt = $request->getInput('excerpt', '');
+    $slug = trim($request->getInput('slug', ''));
+    $category_id = $request->getInput('category_id', null, 'int');
+    $meta_title = $request->getInput('meta_title', '');
+    $meta_description = $request->getInput('meta_description', '');
+    $status = $request->getInput('status', 'draft');
+    $image_alt = $request->getInput('image_alt', '');
+
+    if (empty($title)) {
+        $errors[] = 'Le titre est requis.';
+    }
+    if (empty($content)) {
+        $errors[] = 'Le contenu est requis.';
+    }
+    if (empty($category_id)) {
+        $errors[] = 'La catégorie est requise.';
+    } elseif (!$categoryModel->getById((int) $category_id)) {
+        $errors[] = 'La catégorie sélectionnée est invalide.';
+    }
+
+    $finalSlug = $slug ?: slugify($title);
+    if ($finalSlug === '') {
+        $errors[] = 'Le slug généré est invalide. Veuillez renseigner un slug.';
+    } elseif ($articleModel->slugExists($finalSlug)) {
+        $errors[] = 'Ce slug existe déjà. Veuillez en choisir un autre.';
+    }
+
+    $image = null;
+    if (!empty($request->getFile('image')['name'])) {
+        $filename = $request->validateImage('image');
+        if ($filename) {
+            $destination = ROOT_PATH . '/frontoffice/public/uploads/' . $filename;
+            if ($request->moveUpload('image', $destination)) {
+                $image = $filename;
+            } else {
+                $errors[] = 'Erreur lors de l\'upload de l\'image.';
+            }
+        } else {
+            $errors[] = 'Format d\'image non autorisé (JPG, PNG, WebP).';
+        }
+    }
+
+    $article = [
+        'title' => $title,
+        'slug' => $finalSlug,
+        'excerpt' => $excerpt,
+        'content' => $content,
+        'image' => $image,
+        'image_alt' => $image_alt,
+        'meta_title' => $meta_title,
+        'meta_description' => $meta_description,
+        'category_id' => $category_id,
+        'status' => $status
+    ];
+
+    if (!empty($errors)) {
+        $categories = $categoryModel->getAll();
+        require BACKOFFICE_PATH . '/views/articles/form.php';
+        return;
+    }
+
+    $articleModel->create([
+        'title' => $title,
+        'slug' => $finalSlug,
+        'excerpt' => $excerpt,
+        'content' => $content,
+        'image' => $image,
+        'image_alt' => $image_alt,
+        'meta_title' => $meta_title,
+        'meta_description' => $meta_description,
+        'category_id' => (int) $category_id,
+        'author_id' => (int) ($_SESSION['user_id'] ?? 1),
+        'status' => $status
+    ]);
+
+    setFlash('success', 'Article créé avec succès.');
+    redirect('/admin/articles');
 });
 
 /**
@@ -171,6 +264,18 @@ $router->post('/admin/articles/{id}/edit', function($id) use ($container, $reque
     if (empty($content)) {
         $errors[] = 'Le contenu est requis.';
     }
+    if (empty($category_id)) {
+        $errors[] = 'La catégorie est requise.';
+    } elseif (!$categoryModel->getById((int) $category_id)) {
+        $errors[] = 'La catégorie sélectionnée est invalide.';
+    }
+
+    $finalSlug = $slug ?: slugify($title);
+    if ($finalSlug === '') {
+        $errors[] = 'Le slug généré est invalide. Veuillez renseigner un slug.';
+    } elseif ($articleModel->slugExists($finalSlug, (int) $id)) {
+        $errors[] = 'Ce slug existe déjà. Veuillez en choisir un autre.';
+    }
 
     $image = null;
     if (!empty($request->getFile('image')['name'])) {
@@ -196,7 +301,7 @@ $router->post('/admin/articles/{id}/edit', function($id) use ($container, $reque
     if (empty($errors)) {
         $articleModel->update((int) $id, [
             'title'            => $title,
-            'slug'             => $slug ?: slugify($title),
+            'slug'             => $finalSlug,
             'excerpt'          => $excerpt,
             'content'          => $content,
             'image'            => $image ?: $article['image'],
@@ -241,6 +346,188 @@ $router->post('/admin/articles/{id}/delete', function($id) use ($container) {
 
     setFlash('success', 'Article supprimé avec succès.');
     redirect('/admin/articles');
+});
+
+/**
+ * CATEGORIES - Liste
+ */
+$router->get('/admin/categories', function() use ($container) {
+    requireAuth();
+
+    $categoryModel = $container->get('categoryModel');
+    $categories = $categoryModel->getAllWithCount();
+    $flash = getFlash();
+
+    require BACKOFFICE_PATH . '/views/categories/index.php';
+});
+
+/**
+ * CATEGORIES - Créer (affichage)
+ */
+$router->get('/admin/categories/create', function() {
+    requireAuth();
+
+    $category = null;
+    $errors = [];
+
+    require BACKOFFICE_PATH . '/views/categories/form.php';
+});
+
+/**
+ * CATEGORIES - Créer (traitement)
+ */
+$router->post('/admin/categories/create', function() use ($container, $request) {
+    requireAuth();
+
+    $categoryModel = $container->get('categoryModel');
+
+    $name = trim($request->getInput('name', ''));
+    $slug = trim($request->getInput('slug', ''));
+    $description = trim($request->getInput('description', ''));
+
+    $category = [
+        'name' => $name,
+        'slug' => $slug,
+        'description' => $description
+    ];
+
+    $errors = [];
+    if ($name === '') {
+        $errors[] = 'Le nom de la catégorie est requis.';
+    }
+
+    $finalSlug = $slug ?: slugify($name);
+    if ($finalSlug === '') {
+        $errors[] = 'Le slug généré est invalide. Veuillez renseigner un slug.';
+    }
+
+    if (empty($errors)) {
+        $existing = $categoryModel->getBySlug($finalSlug);
+        if ($existing) {
+            $errors[] = 'Ce slug existe déjà. Veuillez en choisir un autre.';
+        }
+    }
+
+    if (!empty($errors)) {
+        require BACKOFFICE_PATH . '/views/categories/form.php';
+        return;
+    }
+
+    $categoryModel->create([
+        'name' => $name,
+        'slug' => $finalSlug,
+        'description' => $description
+    ]);
+
+    setFlash('success', 'Catégorie créée avec succès.');
+    redirect('/admin/categories');
+});
+
+/**
+ * CATEGORIES - Éditer (affichage)
+ */
+$router->get('/admin/categories/{id}/edit', function($id) use ($container) {
+    requireAuth();
+
+    $categoryModel = $container->get('categoryModel');
+    $category = $categoryModel->getById((int) $id);
+
+    if (!$category) {
+        http_response_code(404);
+        echo '404 - Catégorie non trouvée';
+        return;
+    }
+
+    $errors = [];
+
+    require BACKOFFICE_PATH . '/views/categories/form.php';
+});
+
+/**
+ * CATEGORIES - Éditer (traitement)
+ */
+$router->post('/admin/categories/{id}/edit', function($id) use ($container, $request) {
+    requireAuth();
+
+    $categoryModel = $container->get('categoryModel');
+    $category = $categoryModel->getById((int) $id);
+
+    if (!$category) {
+        http_response_code(404);
+        echo '404 - Catégorie non trouvée';
+        return;
+    }
+
+    $name = trim($request->getInput('name', ''));
+    $slug = trim($request->getInput('slug', ''));
+    $description = trim($request->getInput('description', ''));
+
+    $errors = [];
+    if ($name === '') {
+        $errors[] = 'Le nom de la catégorie est requis.';
+    }
+
+    $finalSlug = $slug ?: slugify($name);
+    if ($finalSlug === '') {
+        $errors[] = 'Le slug généré est invalide. Veuillez renseigner un slug.';
+    }
+
+    if (empty($errors)) {
+        $existing = $categoryModel->getBySlug($finalSlug);
+        if ($existing && (int) $existing['id'] !== (int) $id) {
+            $errors[] = 'Ce slug existe déjà. Veuillez en choisir un autre.';
+        }
+    }
+
+    $category = [
+        'id' => (int) $id,
+        'name' => $name,
+        'slug' => $slug,
+        'description' => $description
+    ];
+
+    if (!empty($errors)) {
+        require BACKOFFICE_PATH . '/views/categories/form.php';
+        return;
+    }
+
+    $categoryModel->update((int) $id, [
+        'name' => $name,
+        'slug' => $finalSlug,
+        'description' => $description
+    ]);
+
+    setFlash('success', 'Catégorie mise à jour avec succès.');
+    redirect('/admin/categories');
+});
+
+/**
+ * CATEGORIES - Supprimer
+ */
+$router->post('/admin/categories/{id}/delete', function($id) use ($container) {
+    requireAuth();
+
+    $categoryModel = $container->get('categoryModel');
+    $category = $categoryModel->getById((int) $id);
+
+    if (!$category) {
+        http_response_code(404);
+        echo '404 - Catégorie non trouvée';
+        return;
+    }
+
+    $articleCount = $categoryModel->countArticles((int) $id);
+
+    if ($articleCount > 0) {
+        setFlash('error', 'Impossible de supprimer cette catégorie car des articles y sont encore rattachés.');
+        redirect('/admin/categories');
+    }
+
+    $categoryModel->delete((int) $id);
+
+    setFlash('success', 'Catégorie supprimée avec succès.');
+
+    redirect('/admin/categories');
 });
 
 /**

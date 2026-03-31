@@ -2,7 +2,7 @@
     <a href="/article/<?= e($article['slug']) ?>" class="card-link">
         <?php if (!empty($article['image'])): ?>
             <figure class="card-image">
-                <img src="/uploads/<?= e($article['image']) ?>"
+                 <img src="<?= e(assetUrl('/uploads/' . $article['image'])) ?>"
                      alt="<?= e($article['image_alt'] ?? $article['title']) ?>"
                      loading="lazy"
                      width="400"

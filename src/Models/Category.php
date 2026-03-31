@@ -46,4 +46,60 @@ class Category
             return $this->db->query($sql)->fetchAll();
         });
     }
+
+    public function create(array $data): int
+    {
+        $stmt = $this->db->prepare("INSERT INTO categories (name, slug, description)
+                                    VALUES (:name, :slug, :description)");
+
+        $stmt->execute([
+            ':name' => $data['name'],
+            ':slug' => $data['slug'] ?: slugify($data['name']),
+            ':description' => $data['description'] ?? null
+        ]);
+
+        Database::invalidateSelectCache();
+
+        return (int) $this->db->lastInsertId();
+    }
+
+    public function update(int $id, array $data): bool
+    {
+        $stmt = $this->db->prepare("UPDATE categories
+                                    SET name = :name, slug = :slug, description = :description
+                                    WHERE id = :id");
+
+        $updated = $stmt->execute([
+            ':id' => $id,
+            ':name' => $data['name'],
+            ':slug' => $data['slug'] ?: slugify($data['name']),
+            ':description' => $data['description'] ?? null
+        ]);
+
+        if ($updated) {
+            Database::invalidateSelectCache();
+        }
+
+        return $updated;
+    }
+
+    public function delete(int $id): bool
+    {
+        $stmt = $this->db->prepare("DELETE FROM categories WHERE id = :id");
+        $deleted = $stmt->execute([':id' => $id]);
+
+        if ($deleted) {
+            Database::invalidateSelectCache();
+        }
+
+        return $deleted;
+    }
+
+    public function countArticles(int $id): int
+    {
+        $stmt = $this->db->prepare("SELECT COUNT(*) FROM articles WHERE category_id = :id");
+        $stmt->execute([':id' => $id]);
+
+        return (int) $stmt->fetchColumn();
+    }
 }

@@ -69,6 +69,22 @@ class Article
         });
     }
 
+    public function slugExists(string $slug, ?int $excludeId = null): bool
+    {
+        $sql = "SELECT COUNT(*) FROM articles WHERE slug = :slug";
+        $params = [':slug' => $slug];
+
+        if ($excludeId !== null) {
+            $sql .= " AND id != :exclude_id";
+            $params[':exclude_id'] = $excludeId;
+        }
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
+
+        return (int) $stmt->fetchColumn() > 0;
+    }
+
     public function getByCategory(string $categorySlug): array
     {
         return Database::selectCached("article:getByCategory:$categorySlug", function() use ($categorySlug) {
@@ -86,6 +102,10 @@ class Article
 
     public function create(array $data): int
     {
+        if (empty($data['category_id'])) {
+            throw new InvalidArgumentException('category_id is required');
+        }
+
         $sql = "INSERT INTO articles (title, slug, excerpt, content, image, image_alt,
                 meta_title, meta_description, category_id, author_id, status, published_at)
                 VALUES (:title, :slug, :excerpt, :content, :image, :image_alt,
@@ -101,7 +121,7 @@ class Article
             ':image_alt'        => $data['image_alt'] ?? null,
             ':meta_title'       => $data['meta_title'] ?? null,
             ':meta_description' => $data['meta_description'] ?? null,
-            ':category_id'      => $data['category_id'] ?: null,
+            ':category_id'      => (int) $data['category_id'],
             ':author_id'        => $data['author_id'],
             ':status'           => $data['status'] ?? 'draft',
             ':published_at'     => $data['status'] === 'published' ? date('Y-m-d H:i:s') : null
@@ -114,6 +134,10 @@ class Article
 
     public function update(int $id, array $data): bool
     {
+        if (empty($data['category_id'])) {
+            throw new InvalidArgumentException('category_id is required');
+        }
+
         $sql = "UPDATE articles SET
                 title = :title, slug = :slug, excerpt = :excerpt, content = :content,
                 image = :image, image_alt = :image_alt, meta_title = :meta_title,
@@ -139,7 +163,7 @@ class Article
             ':image_alt'        => $data['image_alt'] ?? null,
             ':meta_title'       => $data['meta_title'] ?? null,
             ':meta_description' => $data['meta_description'] ?? null,
-            ':category_id'      => $data['category_id'] ?: null,
+            ':category_id'      => (int) $data['category_id'],
             ':status'           => $data['status'] ?? 'draft',
             ':published_at'     => $publishedAt
         ]);

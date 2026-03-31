@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>Connexion - Administration</title>
-    <link rel="stylesheet" href="/admin/static/css/admin.css">
+    <link rel="stylesheet" href="<?= e(assetUrl('/admin/static/css/admin.css')) ?>">
 </head>
 <body>
     <div class="login-container">

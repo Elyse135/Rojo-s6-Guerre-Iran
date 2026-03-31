@@ -120,8 +120,9 @@ class Request
 
         $file = $this->files[$key];
 
-        // Vérifier le MIME type
-        if (!in_array($file['type'], $allowedMimes)) {
+        // Vérifier le MIME type à partir du fichier temporaire
+        $detectedMime = mime_content_type($file['tmp_name']) ?: ($file['type'] ?? '');
+        if (!in_array($detectedMime, $allowedMimes, true)) {
             return null;
         }
 
@@ -131,7 +132,15 @@ class Request
         }
 
         // Générer un nom unique
-        $ext = pathinfo($file['name'], PATHINFO_EXTENSION);
+        $ext = strtolower((string) pathinfo($file['name'], PATHINFO_EXTENSION));
+        if ($ext === 'jpeg') {
+            $ext = 'jpg';
+        }
+
+        if (!in_array($ext, ['jpg', 'png', 'webp'], true)) {
+            return null;
+        }
+
         $filename = uniqid('article_') . '.' . $ext;
 
         // Valider l'upload
@@ -151,10 +160,93 @@ class Request
             return false;
         }
 
+        $tmpPath = $this->files[$key]['tmp_name'] ?? '';
+        if (!is_uploaded_file($tmpPath)) {
+            return false;
+        }
+
+        // Optimise et redimensionne les images pour limiter le poids des fichiers
+        if ($this->isOptimizableImage($tmpPath)) {
+            return $this->optimizeAndSaveImage($tmpPath, $destination);
+        }
+
         return move_uploaded_file(
-            $this->files[$key]['tmp_name'],
+            $tmpPath,
             $destination
         );
+    }
+
+    private function isOptimizableImage(string $filePath): bool
+    {
+        $mime = mime_content_type($filePath);
+        return in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true);
+    }
+
+    private function optimizeAndSaveImage(string $sourcePath, string $destination): bool
+    {
+        $imageInfo = getimagesize($sourcePath);
+        if (!$imageInfo) {
+            return false;
+        }
+
+        [$sourceWidth, $sourceHeight] = $imageInfo;
+        $mime = $imageInfo['mime'] ?? '';
+
+        $sourceImage = match ($mime) {
+            'image/jpeg' => imagecreatefromjpeg($sourcePath),
+            'image/png'  => imagecreatefrompng($sourcePath),
+            'image/webp' => function_exists('imagecreatefromwebp') ? imagecreatefromwebp($sourcePath) : false,
+            default => false
+        };
+
+        if (!$sourceImage) {
+            return false;
+        }
+
+        $maxWidth = 1600;
+        $maxHeight = 1600;
+        $ratio = min($maxWidth / $sourceWidth, $maxHeight / $sourceHeight, 1);
+
+        $targetWidth = max(1, (int) round($sourceWidth * $ratio));
+        $targetHeight = max(1, (int) round($sourceHeight * $ratio));
+
+        $targetImage = imagecreatetruecolor($targetWidth, $targetHeight);
+        if (!$targetImage) {
+            imagedestroy($sourceImage);
+            return false;
+        }
+
+        if (in_array($mime, ['image/png', 'image/webp'], true)) {
+            imagealphablending($targetImage, false);
+            imagesavealpha($targetImage, true);
+            $transparent = imagecolorallocatealpha($targetImage, 0, 0, 0, 127);
+            imagefilledrectangle($targetImage, 0, 0, $targetWidth, $targetHeight, $transparent);
+        }
+
+        imagecopyresampled(
+            $targetImage,
+            $sourceImage,
+            0,
+            0,
+            0,
+            0,
+            $targetWidth,
+            $targetHeight,
+            $sourceWidth,
+            $sourceHeight
+        );
+
+        $saved = match ($mime) {
+            'image/jpeg' => imagejpeg($targetImage, $destination, 82),
+            'image/png'  => imagepng($targetImage, $destination, 7),
+            'image/webp' => function_exists('imagewebp') ? imagewebp($targetImage, $destination, 80) : false,
+            default => false
+        };
+
+        imagedestroy($sourceImage);
+        imagedestroy($targetImage);
+
+        return (bool) $saved;
     }
 
     /**

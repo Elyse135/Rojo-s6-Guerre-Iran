@@ -64,3 +64,34 @@ function formatDate(?string $date): string
                'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
     return date('j', $timestamp) . ' ' . $months[date('n', $timestamp) - 1] . ' ' . date('Y', $timestamp);
 }
+
+function assetUrl(string $path): string
+{
+    if ($path === '') {
+        return $path;
+    }
+
+    if ($path[0] !== '/') {
+        $path = '/' . $path;
+    }
+
+    $isAdminAsset = str_starts_with($path, '/admin/');
+    $publicRoot = $isAdminAsset
+        ? ROOT_PATH . '/backoffice/public'
+        : ROOT_PATH . '/frontoffice/public';
+
+    $relativePath = $isAdminAsset
+        ? substr($path, strlen('/admin'))
+        : $path;
+
+    $filePath = $publicRoot . str_replace('/', DIRECTORY_SEPARATOR, $relativePath);
+
+    if (!is_file($filePath)) {
+        return $path;
+    }
+
+    $version = filemtime($filePath) ?: time();
+    $separator = str_contains($path, '?') ? '&' : '?';
+
+    return $path . $separator . 'v=' . $version;
+}

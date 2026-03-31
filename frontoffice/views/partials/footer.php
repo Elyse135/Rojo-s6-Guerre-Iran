@@ -3,7 +3,7 @@
             <div class="footer-grid">
                 <div class="footer-section">
                     <h3>À propos</h3>
-                    <p>Site d'information indépendant sur le conflit en Iran. Analyses, actualités et témoignages.</p>
+                    <p>Site d'information indépendant sur le conflit en Iran. Analyses, actualites et témoignages.</p>
                 </div>
 
                 <div class="footer-section">
@@ -17,12 +17,6 @@
                     </ul>
                 </div>
 
-                <div class="footer-section">
-                    <h3>Liens</h3>
-                    <ul>
-                        <li><a href="/admin" rel="nofollow">Administration</a></li>
-                    </ul>
-                </div>
             </div>
 
             <div class="footer-bottom">
@@ -31,6 +25,6 @@
         </div>
     </footer>
 
-    <script src="/static/js/main.js" defer></script>
+    <script src="<?= e(assetUrl('/static/js/main.js')) ?>" defer></script>
 </body>
 </html>

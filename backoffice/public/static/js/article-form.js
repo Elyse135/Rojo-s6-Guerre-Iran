@@ -17,9 +17,20 @@ if (window.tinymce && document.querySelector('#content')) {
 }
 
 if (articleForm) {
-    articleForm.addEventListener('submit', function () {
+    articleForm.addEventListener('submit', function (event) {
         if (window.tinymce) {
             tinymce.triggerSave();
+
+            const editor = tinymce.get('content');
+            if (editor) {
+                const contentText = editor.getContent({ format: 'text' }).trim();
+                if (!contentText) {
+                    event.preventDefault();
+                    alert('Le contenu est requis.');
+                    editor.focus();
+                    return;
+                }
+            }
         }
     });
 }

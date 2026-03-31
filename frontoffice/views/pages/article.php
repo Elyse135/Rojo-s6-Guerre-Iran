@@ -25,7 +25,7 @@
 
                 <?php if (!empty($article['image'])): ?>
                     <figure class="article-image">
-                        <img src="/uploads/<?= e($article['image']) ?>"
+                            <img src="<?= e(assetUrl('/uploads/' . $article['image'])) ?>"
                              alt="<?= e($article['image_alt'] ?? $article['title']) ?>"
                              itemprop="image"
                              width="1200"

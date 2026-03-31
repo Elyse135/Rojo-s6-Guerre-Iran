@@ -24,9 +24,9 @@
     <meta name="twitter:title" content="<?= e($pageTitle ?? 'Guerre en Iran') ?>">
     <meta name="twitter:description" content="<?= e($pageDescription ?? '') ?>">
 
-    <link rel="icon" type="image/svg+xml" href="/static/images/favicon.svg">
+    <link rel="icon" type="image/svg+xml" href="<?= e(assetUrl('/static/images/favicon.svg')) ?>">
 
-    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="<?= e(assetUrl('/static/css/style.css')) ?>">
 </head>
 <body>
     <a href="#main-content" class="skip-link">Aller au contenu principal</a>

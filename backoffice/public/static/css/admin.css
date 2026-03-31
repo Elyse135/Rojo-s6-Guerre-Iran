@@ -59,10 +59,16 @@ body {
 
 .admin-nav {
     display: flex;
-    gap: 1.5rem;
+    align-items: center;
+    gap: 0.6rem;
 }
 
 .admin-nav a {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    padding: 0.35rem 0.6rem;
+    border-radius: 6px;
     color: var(--color-white);
     text-decoration: none;
     opacity: 0.8;
@@ -70,6 +76,7 @@ body {
 }
 
 .admin-nav a:hover {
+    background: rgba(255, 255, 255, 0.1);
     opacity: 1;
 }
 
