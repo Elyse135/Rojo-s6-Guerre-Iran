@@ -66,3 +66,41 @@ docker-compose down -v
 | `/categorie/slug-categorie` | Articles par catégorie |
 | `/admin` | Dashboard admin |
 | `/admin/articles` | Gestion articles |
+
+
+
+## Editeur de contenu
+
+- TinyMCE est utilise dans le BackOffice pour la redaction du contenu des articles.
+- Il ne sert pas a verifier Lighthouse.
+- Lighthouse est un outil d'audit (performance, accessibilite, bonnes pratiques, SEO).
+
+
+
+
+
+
+Ce que les algorithmes analysent
+Contenu
+mots-clés
+qualité du texte
+pertinence
+Liens (backlinks)
+nombre de liens entrants
+qualité des sites qui pointent vers toi
+Technique
+vitesse du site
+mobile-friendly
+sécurité (HTTPS)
+
+SEO technique
+structure du site
+vitesse
+indexation
+SEO on-page
+contenu
+mots-clés
+balises HTML (title, meta…)
+ SEO off-page
+backlinks
+popularité

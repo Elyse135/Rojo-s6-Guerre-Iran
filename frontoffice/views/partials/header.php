@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+    <?php
+    $currentPath = $currentPath ?? '/';
+    $canonicalUrl = $canonicalUrl ?? (SITE_URL . $currentPath);
+    ?>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -8,21 +12,21 @@
     <title><?= e($pageTitle ?? 'Guerre en Iran') ?></title>
     <meta name="description" content="<?= e($pageDescription ?? 'Site d\'information sur le conflit en Iran') ?>">
     <meta name="robots" content="index, follow">
-    <link rel="canonical" href="<?= SITE_URL . $_SERVER['REQUEST_URI'] ?>">
+    <link rel="canonical" href="<?= e($canonicalUrl) ?>">
 
     <meta property="og:type" content="website">
     <meta property="og:title" content="<?= e($pageTitle ?? 'Guerre en Iran') ?>">
     <meta property="og:description" content="<?= e($pageDescription ?? '') ?>">
-    <meta property="og:url" content="<?= SITE_URL . $_SERVER['REQUEST_URI'] ?>">
+    <meta property="og:url" content="<?= e($canonicalUrl) ?>">
     <meta property="og:locale" content="fr_FR">
 
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="<?= e($pageTitle ?? 'Guerre en Iran') ?>">
     <meta name="twitter:description" content="<?= e($pageDescription ?? '') ?>">
 
-    <link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg">
+    <link rel="icon" type="image/svg+xml" href="/static/images/favicon.svg">
 
-    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
     <a href="#main-content" class="skip-link">Aller au contenu principal</a>
@@ -43,12 +47,12 @@
 
                 <nav class="main-nav" role="navigation" aria-label="Navigation principale">
                     <ul class="nav-list">
-                        <li><a href="/" <?= $_SERVER['REQUEST_URI'] === '/' ? 'aria-current="page"' : '' ?>>Accueil</a></li>
+                        <li><a href="/" <?= $currentPath === '/' ? 'aria-current="page"' : '' ?>>Accueil</a></li>
                         <?php if (isset($categories)): ?>
                             <?php foreach ($categories as $cat): ?>
                                 <li>
                                     <a href="/categorie/<?= e($cat['slug']) ?>"
-                                       <?= strpos($_SERVER['REQUEST_URI'], '/categorie/' . $cat['slug']) !== false ? 'aria-current="page"' : '' ?>>
+                                       <?= str_starts_with($currentPath, '/categorie/' . $cat['slug']) ? 'aria-current="page"' : '' ?>>
                                         <?= e($cat['name']) ?>
                                     </a>
                                 </li>

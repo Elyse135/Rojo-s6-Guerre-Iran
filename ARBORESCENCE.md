@@ -31,14 +31,14 @@ guerre-iran/
 │   │   ├── index.php           # Front Controller
 │   │   ├── .htaccess           # URL Rewriting
 │   │   │
-│   │   ├── assets/
+│   │   ├── static/
 │   │   │   ├── css/style.css
 │   │   │   ├── js/main.js
 │   │   │   └── images/
 │   │   │
 │   │   └── uploads/            # Images articles
 │   │
-│   └── templates/
+│   └── views/
 │       ├── partials/
 │       │   ├── header.php
 │       │   ├── footer.php
@@ -62,10 +62,10 @@ guerre-iran/
     │   │   ├── edit.php        # Modifier
     │   │   └── delete.php      # Supprimer
     │   │
-    │   └── assets/
+    │   └── static/
     │       └── css/admin.css
     │
-    └── templates/
+    └── views/
 ```
 
 ## Stack Technique

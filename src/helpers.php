@@ -29,7 +29,7 @@ function isLoggedIn(): bool
 function requireAuth(): void
 {
     if (!isLoggedIn()) {
-        redirect('/admin/login.php');
+        redirect('/admin/login');
     }
 }
 

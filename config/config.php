@@ -3,8 +3,8 @@
 if (!defined('ROOT_PATH')) {
     define('ROOT_PATH', dirname(__DIR__));
 }
-if (!defined('TEMPLATE_PATH')) {
-    define('TEMPLATE_PATH', ROOT_PATH . '/templates');
+if (!defined('VIEW_PATH')) {
+    define('VIEW_PATH', ROOT_PATH . '/views');
 }
 if (!defined('SITE_URL')) {
     define('SITE_URL', 'http://localhost:8080');

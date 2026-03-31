@@ -40,6 +40,18 @@ CREATE INDEX idx_articles_slug ON articles(slug);
 CREATE INDEX idx_articles_status ON articles(status);
 CREATE INDEX idx_articles_published_at ON articles(published_at);
 
+-- Index composite pour les listes publiques : WHERE status='published' + ORDER BY published_at DESC
+CREATE INDEX IF NOT EXISTS idx_articles_status_published_at_desc
+    ON articles(status, published_at DESC);
+
+-- Index composite pour les pages catégories et le comptage par catégorie
+CREATE INDEX IF NOT EXISTS idx_articles_category_status_published_at_desc
+    ON articles(category_id, status, published_at DESC);
+
+-- Index pour la liste admin triée par date de création
+CREATE INDEX IF NOT EXISTS idx_articles_created_at_desc
+    ON articles(created_at DESC);
+
 CREATE TABLE media (
     id SERIAL PRIMARY KEY,
     filename VARCHAR(255) NOT NULL,

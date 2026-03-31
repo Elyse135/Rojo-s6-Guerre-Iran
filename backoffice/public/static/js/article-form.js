@@ -1,0 +1,25 @@
+const articleForm = document.querySelector('.admin-form');
+
+if (window.tinymce && document.querySelector('#content')) {
+    tinymce.init({
+        selector: '#content',
+        height: 520,
+        menubar: 'file edit view insert format tools table help',
+        plugins: 'anchor autolink charmap code fullscreen image insertdatetime link lists media preview table wordcount',
+        toolbar: 'undo redo | blocks | bold italic underline | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image media table | code fullscreen preview',
+        browser_spellcheck: true,
+        contextmenu: false,
+        branding: false,
+        promotion: false,
+        convert_urls: false,
+        readonly: false
+    });
+}
+
+if (articleForm) {
+    articleForm.addEventListener('submit', function () {
+        if (window.tinymce) {
+            tinymce.triggerSave();
+        }
+    });
+}

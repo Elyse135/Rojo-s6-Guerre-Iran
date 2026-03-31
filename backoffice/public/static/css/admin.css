@@ -157,7 +157,7 @@ body {
     background: var(--color-bg);
 }
 
-.admin-table a {
+.admin-table a:not(.btn) {
     color: var(--color-primary);
 }
 

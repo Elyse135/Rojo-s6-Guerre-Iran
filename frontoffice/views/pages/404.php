@@ -2,7 +2,7 @@
 $pageTitle = 'Page non trouvée | Guerre en Iran';
 $pageDescription = 'La page que vous recherchez n\'existe pas.';
 $categories = (new Category())->getAllWithCount();
-require TEMPLATE_PATH . '/partials/header.php';
+require VIEW_PATH . '/partials/header.php';
 ?>
 
     <main id="main-content" class="main">
@@ -18,4 +18,4 @@ require TEMPLATE_PATH . '/partials/header.php';
         </section>
     </main>
 
-<?php require TEMPLATE_PATH . '/partials/footer.php'; ?>
+<?php require VIEW_PATH . '/partials/footer.php'; ?>

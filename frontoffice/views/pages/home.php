@@ -1,4 +1,4 @@
-<?php require TEMPLATE_PATH . '/partials/header.php'; ?>
+<?php require VIEW_PATH . '/partials/header.php'; ?>
 
     <main id="main-content" class="main">
         <section class="hero">
@@ -17,7 +17,7 @@
                 <?php else: ?>
                     <div class="articles-grid">
                         <?php foreach ($articles as $article): ?>
-                            <?php require TEMPLATE_PATH . '/partials/article_card.php'; ?>
+                            <?php require VIEW_PATH . '/partials/article_card.php'; ?>
                         <?php endforeach; ?>
                     </div>
                 <?php endif; ?>
@@ -41,4 +41,4 @@
         </section>
     </main>
 
-<?php require TEMPLATE_PATH . '/partials/footer.php'; ?>
+<?php require VIEW_PATH . '/partials/footer.php'; ?>

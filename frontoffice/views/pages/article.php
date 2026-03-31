@@ -1,4 +1,4 @@
-<?php require TEMPLATE_PATH . '/partials/header.php'; ?>
+<?php require VIEW_PATH . '/partials/header.php'; ?>
 
     <main id="main-content" class="main">
         <article class="article-single" itemscope itemtype="https://schema.org/Article">
@@ -44,7 +44,7 @@
                 </div>
 
                 <aside class="article-share">
-                    <h4>Partager cet article</h4>
+                    <h2>Partager cet article</h2>
                     <div class="share-buttons">
                         <a href="https://twitter.com/intent/tweet?url=<?= urlencode(SITE_URL . '/article/' . $article['slug']) ?>&text=<?= urlencode($article['title']) ?>"
                            target="_blank" rel="noopener noreferrer" class="share-btn share-twitter">
@@ -69,7 +69,7 @@
                     <h2 class="section-title">Articles Similaires</h2>
                     <div class="articles-grid articles-grid--small">
                         <?php foreach ($relatedArticles as $article): ?>
-                            <?php require TEMPLATE_PATH . '/partials/article_card.php'; ?>
+                            <?php require VIEW_PATH . '/partials/article_card.php'; ?>
                         <?php endforeach; ?>
                     </div>
                 </div>
@@ -77,4 +77,4 @@
         <?php endif; ?>
     </main>
 
-<?php require TEMPLATE_PATH . '/partials/footer.php'; ?>
+<?php require VIEW_PATH . '/partials/footer.php'; ?>

@@ -1,19 +1,3 @@
-<?php
-
-define('ROOT_PATH', dirname(dirname(dirname(__DIR__))));
-
-require_once ROOT_PATH . '/config/config.php';
-require_once ROOT_PATH . '/src/Database.php';
-require_once ROOT_PATH . '/src/helpers.php';
-require_once ROOT_PATH . '/src/Models/Article.php';
-
-session_start();
-requireAuth();
-
-$articleModel = new Article();
-$articles = $articleModel->getAll();
-$flash = getFlash();
-?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -21,17 +5,17 @@ $flash = getFlash();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>Articles - Administration</title>
-    <link rel="stylesheet" href="/admin/assets/css/admin.css">
+    <link rel="stylesheet" href="/admin/static/css/admin.css">
 </head>
 <body>
     <header class="admin-header">
         <div class="container">
-            <a href="/admin/" class="logo-text">Administration</a>
+            <a href="/admin" class="logo-text">Administration</a>
             <nav class="admin-nav">
-                <a href="/admin/">Dashboard</a>
-                <a href="/admin/articles/">Articles</a>
+                <a href="/admin">Dashboard</a>
+                <a href="/admin/articles">Articles</a>
                 <a href="/" target="_blank">Voir le site</a>
-                <a href="/admin/logout.php">Déconnexion</a>
+                <a href="/admin/logout">Déconnexion</a>
             </nav>
         </div>
     </header>
@@ -40,7 +24,7 @@ $flash = getFlash();
         <div class="container">
             <div class="page-header">
                 <h1 class="admin-title">Tous les articles</h1>
-                <a href="/admin/articles/create.php" class="btn btn-primary">+ Nouvel article</a>
+                <a href="/admin/articles/create" class="btn btn-primary">+ Nouvel article</a>
             </div>
 
             <?php if ($flash): ?>
@@ -79,11 +63,11 @@ $flash = getFlash();
                                 <td><?= formatDate($article['created_at']) ?></td>
                                 <td>
                                     <div class="action-btns">
-                                        <a href="/article/<?= e($article['slug']) ?>" target="_blank" class="btn btn-secondary">Voir</a>
-                                        <a href="/admin/articles/edit.php?id=<?= $article['id'] ?>" class="btn btn-primary">Modifier</a>
-                                        <a href="/admin/articles/delete.php?id=<?= $article['id'] ?>"
-                                           class="btn btn-danger"
-                                           onclick="return confirm('Supprimer cet article ?');">Supprimer</a>
+                                        <a href="/admin/articles/<?= $article['id'] ?>/edit" class="btn btn-primary">Modifier</a>
+                                        <form method="POST" action="/admin/articles/<?= $article['id'] ?>/delete" style="display: inline;">
+                                            <button type="submit" class="btn btn-danger"
+                                                onclick="return confirm('Supprimer cet article ?');">Supprimer</button>
+                                        </form>
                                     </div>
                                 </td>
                             </tr>

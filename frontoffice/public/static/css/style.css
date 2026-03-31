@@ -2,9 +2,9 @@
     --color-primary: #1a365d;
     --color-primary-dark: #0f2744;
     --color-secondary: #c53030;
-    --color-accent: #d69e2e;
+    --color-accent: #975a16;
     --color-text: #2d3748;
-    --color-text-light: #718096;
+    --color-text-light: #4a5568;
     --color-bg: #f7fafc;
     --color-white: #ffffff;
     --color-border: #e2e8f0;
@@ -513,7 +513,7 @@ body {
 .footer-section h3 {
     font-size: 1rem;
     margin-bottom: 1rem;
-    color: var(--color-accent);
+    color: #f6d58a;
 }
 
 .footer-section p {

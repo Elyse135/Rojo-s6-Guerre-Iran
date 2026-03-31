@@ -11,29 +11,33 @@ class Article
 
     public function getAllPublished(int $limit = 10, int $offset = 0): array
     {
-        $sql = "SELECT a.*, c.name as category_name, c.slug as category_slug
-                FROM articles a
-                LEFT JOIN categories c ON a.category_id = c.id
-                WHERE a.status = 'published'
-                ORDER BY a.published_at DESC
-                LIMIT :limit OFFSET :offset";
+        return Database::selectCached("article:getAllPublished:$limit:$offset", function() use ($limit, $offset) {
+            $sql = "SELECT a.*, c.name as category_name, c.slug as category_slug
+                    FROM articles a
+                    LEFT JOIN categories c ON a.category_id = c.id
+                    WHERE a.status = 'published'
+                    ORDER BY a.published_at DESC
+                    LIMIT :limit OFFSET :offset";
 
-        $stmt = $this->db->prepare($sql);
-        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
-        $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
-        $stmt->execute();
+            $stmt = $this->db->prepare($sql);
+            $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+            $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+            $stmt->execute();
 
-        return $stmt->fetchAll();
+            return $stmt->fetchAll();
+        });
     }
 
     public function getAll(): array
     {
-        $sql = "SELECT a.*, c.name as category_name
-                FROM articles a
-                LEFT JOIN categories c ON a.category_id = c.id
-                ORDER BY a.created_at DESC";
+        return Database::selectCached('article:getAll', function() {
+            $sql = "SELECT a.*, c.name as category_name
+                    FROM articles a
+                    LEFT JOIN categories c ON a.category_id = c.id
+                    ORDER BY a.created_at DESC";
 
-        return $this->db->query($sql)->fetchAll();
+            return $this->db->query($sql)->fetchAll();
+        });
     }
 
     public function getBySlug(string $slug): ?array
@@ -57,23 +61,27 @@ class Article
 
     public function getById(int $id): ?array
     {
-        $sql = "SELECT * FROM articles WHERE id = :id";
-        $stmt = $this->db->prepare($sql);
-        $stmt->execute([':id' => $id]);
-        return $stmt->fetch() ?: null;
+        return Database::selectCached("article:getById:$id", function() use ($id) {
+            $sql = "SELECT * FROM articles WHERE id = :id";
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute([':id' => $id]);
+            return $stmt->fetch() ?: null;
+        });
     }
 
     public function getByCategory(string $categorySlug): array
     {
-        $sql = "SELECT a.*, c.name as category_name, c.slug as category_slug
-                FROM articles a
-                JOIN categories c ON a.category_id = c.id
-                WHERE c.slug = :slug AND a.status = 'published'
-                ORDER BY a.published_at DESC";
+        return Database::selectCached("article:getByCategory:$categorySlug", function() use ($categorySlug) {
+            $sql = "SELECT a.*, c.name as category_name, c.slug as category_slug
+                    FROM articles a
+                    JOIN categories c ON a.category_id = c.id
+                    WHERE c.slug = :slug AND a.status = 'published'
+                    ORDER BY a.published_at DESC";
 
-        $stmt = $this->db->prepare($sql);
-        $stmt->execute([':slug' => $categorySlug]);
-        return $stmt->fetchAll();
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute([':slug' => $categorySlug]);
+            return $stmt->fetchAll();
+        });
     }
 
     public function create(array $data): int
@@ -99,6 +107,8 @@ class Article
             ':published_at'     => $data['status'] === 'published' ? date('Y-m-d H:i:s') : null
         ]);
 
+        Database::invalidateSelectCache();
+
         return (int) $this->db->lastInsertId();
     }
 
@@ -119,7 +129,7 @@ class Article
         }
 
         $stmt = $this->db->prepare($sql);
-        return $stmt->execute([
+        $updated = $stmt->execute([
             ':id'               => $id,
             ':title'            => $data['title'],
             ':slug'             => $data['slug'] ?: slugify($data['title']),
@@ -133,12 +143,24 @@ class Article
             ':status'           => $data['status'] ?? 'draft',
             ':published_at'     => $publishedAt
         ]);
+
+        if ($updated) {
+            Database::invalidateSelectCache();
+        }
+
+        return $updated;
     }
 
     public function delete(int $id): bool
     {
         $stmt = $this->db->prepare("DELETE FROM articles WHERE id = :id");
-        return $stmt->execute([':id' => $id]);
+        $deleted = $stmt->execute([':id' => $id]);
+
+        if ($deleted) {
+            Database::invalidateSelectCache();
+        }
+
+        return $deleted;
     }
 
     public function incrementViews(int $id): void
@@ -149,6 +171,8 @@ class Article
 
     public function countPublished(): int
     {
-        return (int) $this->db->query("SELECT COUNT(*) FROM articles WHERE status = 'published'")->fetchColumn();
+        return (int) Database::selectCached('article:countPublished', function() {
+            return (int) $this->db->query("SELECT COUNT(*) FROM articles WHERE status = 'published'")->fetchColumn();
+        });
     }
 }
