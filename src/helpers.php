@@ -95,3 +95,160 @@ function assetUrl(string $path): string
 
     return $path . $separator . 'v=' . $version;
 }
+
+function responsiveImageSrcset(string $path, array $widths = [480, 800, 1200]): string
+{
+    if ($path === '') {
+        return '';
+    }
+
+    if ($path[0] !== '/') {
+        $path = '/' . $path;
+    }
+
+    $publicRoot = ROOT_PATH . '/frontoffice/public';
+    $filePath = $publicRoot . str_replace('/', DIRECTORY_SEPARATOR, $path);
+
+    if (!is_file($filePath)) {
+        return '';
+    }
+
+    $pathInfo = pathinfo($filePath);
+    $urlInfo = pathinfo($path);
+
+    $ext = $pathInfo['extension'] ?? '';
+    if ($ext === '') {
+        return '';
+    }
+
+    $filename = $pathInfo['filename'] ?? '';
+    $dir = $pathInfo['dirname'] ?? '';
+
+    $urlDir = $urlInfo['dirname'] ?? '';
+    $urlDir = $urlDir === '/' ? '' : $urlDir;
+
+    $srcset = [];
+    foreach ($widths as $width) {
+        $variantPath = $dir . DIRECTORY_SEPARATOR . $filename . '-w' . $width . '.' . $ext;
+        if (is_file($variantPath)) {
+            $variantUrl = ($urlDir ? $urlDir : '') . '/' . ($urlInfo['filename'] ?? $filename) . '-w' . $width . '.' . $ext;
+            $srcset[] = assetUrl($variantUrl) . ' ' . $width . 'w';
+        }
+    }
+
+    return implode(', ', $srcset);
+}
+
+function responsiveImageSrcsetWithExt(string $path, string $extension, array $widths = [480, 800, 1200]): string
+{
+    if ($path === '') {
+        return '';
+    }
+
+    if ($path[0] !== '/') {
+        $path = '/' . $path;
+    }
+
+    $publicRoot = ROOT_PATH . '/frontoffice/public';
+    $filePath = $publicRoot . str_replace('/', DIRECTORY_SEPARATOR, $path);
+
+    if (!is_file($filePath)) {
+        return '';
+    }
+
+    $pathInfo = pathinfo($filePath);
+    $urlInfo = pathinfo($path);
+
+    $filename = $pathInfo['filename'] ?? '';
+    $dir = $pathInfo['dirname'] ?? '';
+
+    $urlDir = $urlInfo['dirname'] ?? '';
+    $urlDir = $urlDir === '/' ? '' : $urlDir;
+
+    $srcset = [];
+    foreach ($widths as $width) {
+        $variantPath = $dir . DIRECTORY_SEPARATOR . $filename . '-w' . $width . '.' . ltrim($extension, '.');
+        if (is_file($variantPath)) {
+            $variantUrl = ($urlDir ? $urlDir : '') . '/' . ($urlInfo['filename'] ?? $filename) . '-w' . $width . '.' . ltrim($extension, '.');
+            $srcset[] = assetUrl($variantUrl) . ' ' . $width . 'w';
+        }
+    }
+
+    return implode(', ', $srcset);
+}
+
+function responsiveImageFallback(string $path, int $width): string
+{
+    if ($path === '') {
+        return $path;
+    }
+
+    if ($path[0] !== '/') {
+        $path = '/' . $path;
+    }
+
+    $publicRoot = ROOT_PATH . '/frontoffice/public';
+    $filePath = $publicRoot . str_replace('/', DIRECTORY_SEPARATOR, $path);
+
+    if (!is_file($filePath)) {
+        return $path;
+    }
+
+    $pathInfo = pathinfo($filePath);
+    $urlInfo = pathinfo($path);
+
+    $ext = $pathInfo['extension'] ?? '';
+    if ($ext === '') {
+        return $path;
+    }
+
+    $filename = $pathInfo['filename'] ?? '';
+    $dir = $pathInfo['dirname'] ?? '';
+    $variantPath = $dir . DIRECTORY_SEPARATOR . $filename . '-w' . $width . '.' . $ext;
+
+    if (!is_file($variantPath)) {
+        return $path;
+    }
+
+    $urlDir = $urlInfo['dirname'] ?? '';
+    $urlDir = $urlDir === '/' ? '' : $urlDir;
+    $variantUrl = ($urlDir ? $urlDir : '') . '/' . ($urlInfo['filename'] ?? $filename) . '-w' . $width . '.' . $ext;
+
+    return $variantUrl;
+}
+
+function responsiveImageFallbackWithExt(string $path, int $width, string $extension): string
+{
+    if ($path === '') {
+        return $path;
+    }
+
+    if ($path[0] !== '/') {
+        $path = '/' . $path;
+    }
+
+    $publicRoot = ROOT_PATH . '/frontoffice/public';
+    $filePath = $publicRoot . str_replace('/', DIRECTORY_SEPARATOR, $path);
+
+    if (!is_file($filePath)) {
+        return $path;
+    }
+
+    $pathInfo = pathinfo($filePath);
+    $urlInfo = pathinfo($path);
+
+    $filename = $pathInfo['filename'] ?? '';
+    $dir = $pathInfo['dirname'] ?? '';
+    $ext = ltrim($extension, '.');
+
+    $variantPath = $dir . DIRECTORY_SEPARATOR . $filename . '-w' . $width . '.' . $ext;
+    if (!is_file($variantPath)) {
+        return $path;
+    }
+
+    $urlDir = $urlInfo['dirname'] ?? '';
+    $urlDir = $urlDir === '/' ? '' : $urlDir;
+    $variantUrl = ($urlDir ? $urlDir : '') . '/' . ($urlInfo['filename'] ?? $filename) . '-w' . $width . '.' . $ext;
+
+    return $variantUrl;
+}

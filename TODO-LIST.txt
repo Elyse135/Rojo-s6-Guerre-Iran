@@ -1,0 +1,135 @@
+TODO LISTE - Projet "Guerre en Iran" (analyse du code)
+
+Colonnes: Domaine | Sous-module | Tache | Type | Estimation (h) | Notes
+--------------------------------------------------------------------------------------------------------------
+Backoffice | Auth | Login admin: validation champs + messages d'erreur | Metier | 2 | Present
+Backoffice | Auth | Login admin: normaliser username (trim, lowercase) | Technique | 2 | Amelioration
+Backoffice | Auth | Session name depuis config | Technique | 3 | security.session_name
+Backoffice | Auth | Regeneration session apres login | Technique | 2 | Security
+Backoffice | Auth | Logout: destroy session + cookie | Technique | 2 | Security
+Backoffice | Auth | CSRF token: generation + stockage session | Technique | 4 | helpers.php
+Backoffice | Auth | CSRF token: champs hidden sur forms admin | Integration | 4 | create/edit/delete
+Backoffice | Auth | CSRF token: validation POST | Technique | 4 | Request + helpers
+Backoffice | Auth | Limite tentatives login (compteur + timeout) | Technique | 6 | Session/DB
+Backoffice | Auth | Lockout compte (optionnel) | Technique | 5 | users table
+Backoffice | Auth | Audit login (log success/fail) | Technique | 4 | log file
+
+Backoffice | Articles | Form: validation titre | Metier | 1 | Present
+Backoffice | Articles | Form: validation contenu | Metier | 1 | Present
+Backoffice | Articles | Form: validation categorie existante | Metier | 2 | Present
+Backoffice | Articles | Form: slug auto si vide | Technique | 2 | Present
+Backoffice | Articles | Form: slug unique (create) | Technique | 2 | Present
+Backoffice | Articles | Form: slug unique (edit exclude id) | Technique | 2 | Present
+Backoffice | Articles | Form: meta title length <= 70 | Metier | 2 | Present
+Backoffice | Articles | Form: meta description length <= 160 | Metier | 2 | Present
+Backoffice | Articles | Form: image alt requis si image | Metier | 2 | A ajouter
+Backoffice | Articles | Upload: validation mime/size/ext | Technique | 3 | Present
+Backoffice | Articles | Upload: rename unique + move | Technique | 2 | Present
+Backoffice | Articles | Upload: delete ancienne image edit | Technique | 2 | Present
+Backoffice | Articles | Delete: delete image fichier | Technique | 2 | Present
+Backoffice | Articles | Status: set published_at on publish | Metier | 2 | Present
+Backoffice | Articles | Status: keep published_at on unpublish | Metier | 2 | A definir
+Backoffice | Articles | Admin list: pagination | Integration | 5 | Non present
+Backoffice | Articles | Admin list: filtre status | Metier | 4 | Non present
+Backoffice | Articles | Admin list: recherche titre | Metier | 4 | Non present
+Backoffice | Articles | Admin list: colonne vues | Affichage | 2 | Present
+Backoffice | Articles | Admin list: action delete confirm | Metier | 1 | Present
+Backoffice | Articles | Admin list: tri par created_at | Metier | 2 | Present
+Backoffice | Articles | Cache SQL: invalidate on create/update/delete | Technique | 2 | Present
+
+Backoffice | Categories | Form: validation nom | Metier | 1 | Present
+Backoffice | Categories | Form: slug auto si vide | Technique | 2 | Present
+Backoffice | Categories | Form: slug unique (create/edit) | Technique | 2 | Present
+Backoffice | Categories | Form: description optionnelle | Metier | 1 | Present
+Backoffice | Categories | List: count articles | Metier | 2 | Present
+Backoffice | Categories | List: pagination | Integration | 4 | Optionnel
+Backoffice | Categories | Delete: block if articles > 0 | Metier | 2 | Present
+Backoffice | Categories | Delete: message flash | Metier | 1 | Present
+
+Backoffice | Dashboard | Stats: nb articles publies | Metier | 1 | Present
+Backoffice | Dashboard | Stats: nb categories | Metier | 1 | Present
+Backoffice | Dashboard | Recents: list 5 articles | Metier | 1 | Present
+Backoffice | Dashboard | Recents: liens edit article | Metier | 1 | Present
+Backoffice | Dashboard | Flash messages | Metier | 1 | Present
+
+Backoffice | UI | Accessibilite: focus visible | Test | 2 | A verifier
+Backoffice | UI | Accessibilite: contrastes textes secondaires | Test | 2 | A verifier
+Backoffice | UI | Accessibilite: labels inputs | Test | 1 | Present
+Backoffice | UI | Performance: defer TinyMCE | Technique | 1 | Present
+Backoffice | UI | Performance: preconnect cdn | Technique | 1 | Present
+Backoffice | UI | Performance: assetUrl cache-busting | Technique | 1 | Present
+
+Frontoffice | Router | Route / (home) | Integration | 1 | Present
+Frontoffice | Router | Route /articles | Integration | 1 | Present
+Frontoffice | Router | Route /article/{slug} | Integration | 2 | Present
+Frontoffice | Router | Route /categorie/{slug} | Integration | 2 | Present
+Frontoffice | Router | 404 callback | Integration | 1 | Present
+
+Frontoffice | Home | Hero + subtitle | Affichage | 1 | Present
+Frontoffice | Home | Cards articles (article_card.php) | Affichage | 2 | Present
+Frontoffice | Home | Cards categories + count | Affichage | 2 | Present
+Frontoffice | Home | Empty state aucun article | Metier | 1 | Present
+
+Frontoffice | Articles | Liste: compteur total | Affichage | 1 | Present
+Frontoffice | Articles | Liste: pagination | Metier | 6 | Non present
+Frontoffice | Articles | Liste: tri published_at DESC | Metier | 2 | Present
+
+Frontoffice | Article | Schema.org Article | Technique | 2 | Present
+Frontoffice | Article | Image principale width/height | Affichage | 1 | Present
+Frontoffice | Article | Extrait (description) | Metier | 1 | Present
+Frontoffice | Article | Views increment | Technique | 2 | Present
+Frontoffice | Article | Views unique par session | Technique | 4 | A definir
+Frontoffice | Article | Articles similaires | Metier | 2 | Present
+Frontoffice | Article | Partage social aria-labels | Accessibilite | 1 | Present
+Frontoffice | Article | Contraste boutons partage | Accessibilite | 2 | A verifier
+Frontoffice | Article | Sanitation contenu HTML | Technique | 6 | A evaluer
+
+Frontoffice | Categories | Header + description | Affichage | 2 | Present
+Frontoffice | Categories | Empty state categorie | Metier | 1 | Present
+Frontoffice | Categories | Retour accueil bouton | Affichage | 1 | Present
+
+Frontoffice | Partials | Header nav categories | Integration | 2 | Present
+Frontoffice | Partials | Footer categories list | Integration | 2 | Present
+Frontoffice | Partials | Footer copyright | Metier | 1 | Present
+
+Frontoffice | SEO | Page title dynamique | Technique | 1 | Present
+Frontoffice | SEO | Meta description dynamique | Technique | 1 | Present
+Frontoffice | SEO | Canonical | Technique | 1 | Present
+Frontoffice | SEO | OpenGraph meta | Technique | 2 | Present
+Frontoffice | SEO | Twitter meta | Technique | 1 | Present
+Frontoffice | SEO | robots.txt | Technique | 3 | Non present
+Frontoffice | SEO | sitemap.xml | Technique | 4 | Non present
+
+Frontoffice | A11y | Skip-link | Accessibilite | 1 | Present
+Frontoffice | A11y | Menu toggle aria-expanded | Accessibilite | 1 | Present
+Frontoffice | A11y | Focus visible | Accessibilite | 2 | A verifier
+Frontoffice | A11y | Contraste textes secondaires | Accessibilite | 2 | A verifier
+Frontoffice | A11y | Hierarchie h1/h2 | Accessibilite | 1 | Present
+
+Frontoffice | Perf | Lazy-load images cards | Technique | 1 | Present
+Frontoffice | Perf | Dimensions images pour CLS | Technique | 1 | Present
+Frontoffice | Perf | Cache assets via assetUrl | Technique | 1 | Present
+Frontoffice | Perf | Optimisation upload images | Technique | 2 | Present
+
+Core | Request | getInput/getQuery validations | Technique | 2 | Present
+Core | Request | validateImage + mime check | Technique | 2 | Present
+Core | Request | optimize image resize/compress | Technique | 2 | Present
+Core | Router | Regex cache + dispatch | Technique | 2 | Present
+Core | Database | PDO singleton + options | Technique | 2 | Present
+Core | Database | selectCached + invalidate | Technique | 2 | Present
+Core | Helpers | slugify | Technique | 1 | Present
+Core | Helpers | assetUrl versioning | Technique | 1 | Present
+
+Infra | Docker | Dockerfile deps (pdo_pgsql, gd, zip) | Technique | 2 | Present
+Infra | Docker | Apache docroot frontoffice/public | Integration | 2 | Present
+Infra | Docker | Alias /admin | Integration | 2 | Present
+Infra | Docker | Volumes uploads + permissions | Integration | 2 | Present
+Infra | Docker | Healthcheck web/db | Technique | 2 | Present
+Infra | Docker | Env DB config | Integration | 2 | Present
+
+Qualite | Tests | Unit tests models (Article, Category, User) | Test | 8 | Non present
+Qualite | Tests | Unit tests helpers (slugify, formatDate) | Test | 4 | Non present
+Qualite | Tests | Integration routes (front/back) | Test | 6 | Non present
+Qualite | Audit | Lighthouse front | Test | 3 | A rerun
+Qualite | Audit | Lighthouse admin | Test | 2 | A rerun
+Qualite | Audit | Corrections iteratives | Technique | 6 | Iteratif

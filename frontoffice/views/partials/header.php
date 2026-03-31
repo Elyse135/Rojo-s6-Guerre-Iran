@@ -26,7 +26,8 @@
 
     <link rel="icon" type="image/svg+xml" href="<?= e(assetUrl('/static/images/favicon.svg')) ?>">
 
-    <link rel="stylesheet" href="<?= e(assetUrl('/static/css/style.css')) ?>">
+    <link rel="preload" as="style" href="<?= e(assetUrl('/static/css/style.css')) ?>" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="<?= e(assetUrl('/static/css/style.css')) ?>"></noscript>
 </head>
 <body>
     <a href="#main-content" class="skip-link">Aller au contenu principal</a>

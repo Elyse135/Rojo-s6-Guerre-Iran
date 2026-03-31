@@ -24,12 +24,26 @@
                 </header>
 
                 <?php if (!empty($article['image'])): ?>
+                    <?php
+                        $imgPath = '/uploads/' . $article['image'];
+                        $fallbackPath = responsiveImageFallbackWithExt($imgPath, 800, 'webp');
+                        if ($fallbackPath === $imgPath) {
+                            $fallbackPath = responsiveImageFallback($imgPath, 800);
+                        }
+                        $srcset = responsiveImageSrcset($imgPath, [800, 1200, 1600]);
+                        $webpSrcset = responsiveImageSrcsetWithExt($imgPath, 'webp', [800, 1200, 1600]);
+                    ?>
                     <figure class="article-image">
-                            <img src="<?= e(assetUrl('/uploads/' . $article['image'])) ?>"
+                        <picture>
+                            <?php if ($webpSrcset !== ''): ?>
+                                <source type="image/webp" srcset="<?= e($webpSrcset) ?>" sizes="(max-width: 900px) 100vw, 800px">
+                            <?php endif; ?>
+                            <img src="<?= e(assetUrl($fallbackPath)) ?>"<?= $srcset !== '' ? ' srcset="' . e($srcset) . '" sizes="(max-width: 900px) 100vw, 800px"' : '' ?>
                              alt="<?= e($article['image_alt'] ?? $article['title']) ?>"
                              itemprop="image"
                              width="1200"
                              height="630">
+                        </picture>
                     </figure>
                 <?php endif; ?>
 
@@ -47,15 +61,18 @@
                     <h2>Partager cet article</h2>
                     <div class="share-buttons">
                         <a href="https://twitter.com/intent/tweet?url=<?= urlencode(SITE_URL . '/article/' . $article['slug']) ?>&text=<?= urlencode($article['title']) ?>"
-                           target="_blank" rel="noopener noreferrer" class="share-btn share-twitter">
+                           target="_blank" rel="noopener noreferrer" class="share-btn share-twitter"
+                           aria-label="Partager cet article sur Twitter">
                             Twitter
                         </a>
                         <a href="https://www.facebook.com/sharer/sharer.php?u=<?= urlencode(SITE_URL . '/article/' . $article['slug']) ?>"
-                           target="_blank" rel="noopener noreferrer" class="share-btn share-facebook">
+                           target="_blank" rel="noopener noreferrer" class="share-btn share-facebook"
+                           aria-label="Partager cet article sur Facebook">
                             Facebook
                         </a>
                         <a href="https://www.linkedin.com/shareArticle?mini=true&url=<?= urlencode(SITE_URL . '/article/' . $article['slug']) ?>"
-                           target="_blank" rel="noopener noreferrer" class="share-btn share-linkedin">
+                           target="_blank" rel="noopener noreferrer" class="share-btn share-linkedin"
+                           aria-label="Partager cet article sur LinkedIn">
                             LinkedIn
                         </a>
                     </div>

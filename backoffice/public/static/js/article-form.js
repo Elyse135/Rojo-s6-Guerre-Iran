@@ -9,6 +9,7 @@ if (window.tinymce && document.querySelector('#content')) {
         toolbar: 'undo redo | blocks | bold italic underline | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image media table | code fullscreen preview',
         browser_spellcheck: true,
         contextmenu: false,
+        statusbar: false,
         branding: false,
         promotion: false,
         convert_urls: false,

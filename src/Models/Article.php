@@ -54,6 +54,7 @@ class Article
 
         if ($article) {
             $this->incrementViews($article['id']);
+            $article['views'] = (int) ($article['views'] ?? 0) + 1;
         }
 
         return $article ?: null;
@@ -168,7 +169,9 @@ class Article
             ':published_at'     => $publishedAt
         ]);
 
-        if ($updated) {
+        $changed = $stmt->rowCount() > 0;
+
+        if ($changed) {
             Database::invalidateSelectCache();
         }
 
@@ -179,8 +182,9 @@ class Article
     {
         $stmt = $this->db->prepare("DELETE FROM articles WHERE id = :id");
         $deleted = $stmt->execute([':id' => $id]);
+        $changed = $stmt->rowCount() > 0;
 
-        if ($deleted) {
+        if ($changed) {
             Database::invalidateSelectCache();
         }
 
@@ -191,6 +195,7 @@ class Article
     {
         $this->db->prepare("UPDATE articles SET views = views + 1 WHERE id = :id")
                  ->execute([':id' => $id]);
+        Database::invalidateSelectCache();
     }
 
     public function countPublished(): int

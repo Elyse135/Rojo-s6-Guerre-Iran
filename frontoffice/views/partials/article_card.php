@@ -1,12 +1,30 @@
 <article class="article-card">
     <a href="/article/<?= e($article['slug']) ?>" class="card-link">
         <?php if (!empty($article['image'])): ?>
+            <?php
+                $imgPath = '/uploads/' . $article['image'];
+                $fallbackPath = responsiveImageFallbackWithExt($imgPath, 536, 'webp');
+                if ($fallbackPath === $imgPath) {
+                    $fallbackPath = responsiveImageFallback($imgPath, 536);
+                }
+                $srcset = responsiveImageSrcset($imgPath, [360, 485, 536, 670, 840]);
+                $webpSrcset = responsiveImageSrcsetWithExt($imgPath, 'webp', [360, 485, 536, 670, 840]);
+                $imgLoading = $imageLoading ?? 'lazy';
+                $imgPriority = $imagePriority ?? '';
+                $priorityAttr = $imgPriority !== '' ? ' fetchpriority="' . e($imgPriority) . '"' : '';
+            ?>
             <figure class="card-image">
-                 <img src="<?= e(assetUrl('/uploads/' . $article['image'])) ?>"
-                     alt="<?= e($article['image_alt'] ?? $article['title']) ?>"
-                     loading="lazy"
-                     width="400"
-                     height="250">
+                <picture>
+                    <?php if ($webpSrcset !== ''): ?>
+                        <source type="image/webp" srcset="<?= e($webpSrcset) ?>" sizes="(max-width: 640px) 100vw, (max-width: 1200px) 50vw, 840px">
+                    <?php endif; ?>
+                    <img src="<?= e(assetUrl($fallbackPath)) ?>"<?= $srcset !== '' ? ' srcset="' . e($srcset) . '" sizes="(max-width: 640px) 100vw, (max-width: 1200px) 50vw, 840px"' : '' ?>
+                        alt="<?= e($article['image_alt'] ?? $article['title']) ?>"
+                        loading="<?= e($imgLoading) ?>"<?= $priorityAttr ?>
+                        decoding="async"
+                        width="840"
+                        height="525">
+                </picture>
             </figure>
         <?php else: ?>
             <figure class="card-image card-image--placeholder">

@@ -1,4 +1,4 @@
-CREATE TYPE article_status AS ENUM ('draft', 'published');
+﻿CREATE TYPE article_status AS ENUM ('draft', 'published');
 
 CREATE TABLE users (
 	id SERIAL PRIMARY KEY,
@@ -85,12 +85,14 @@ INSERT INTO categories (name, slug, description) VALUES
 ('Histoire', 'histoire', 'Contexte historique du conflit'),
 ('Temoignages', 'temoignages', 'Temoignages et recits');
 
-INSERT INTO articles (title, slug, excerpt, content, meta_title, meta_description, category_id, author_id, status, published_at) VALUES
+INSERT INTO articles (title, slug, excerpt, content, image, image_alt, meta_title, meta_description, category_id, author_id, status, published_at) VALUES
 (
 	'Comprendre le conflit en Iran : les origines',
 	'comprendre-conflit-iran-origines',
 	'Une analyse approfondie des causes historiques et geopolitiques du conflit en Iran.',
 	'<p>Le conflit en Iran trouve ses racines dans une combinaison complexe de facteurs historiques, religieux et geopolitiques.</p><h2>Contexte historique</h2><p>Pour comprendre la situation actuelle, il est essentiel de remonter aux evenements cles qui ont faconne la region...</p><h2>Les acteurs principaux</h2><p>Plusieurs puissances regionales et internationales sont impliquees dans ce conflit...</p>',
+	'origine_du_conflit.webp',
+	'Batiment endommage apres des frappes, illustration des origines du conflit',
 	'Comprendre le conflit en Iran : origines et causes',
 	'Decouvrez les origines historiques et geopolitiques du conflit en Iran. Analyse complete des causes et des acteurs impliques.',
 	3,
@@ -103,6 +105,8 @@ INSERT INTO articles (title, slug, excerpt, content, meta_title, meta_descriptio
 	'consequences-humanitaires-guerre-iran',
 	'Un regard sur l''impact humain du conflit et la crise humanitaire qui en decoule.',
 	'<p>La guerre en Iran a des consequences devastatrices sur la population civile.</p><h2>Deplacements de population</h2><p>Des millions de personnes ont ete contraintes de fuir leurs foyers...</p><h2>Acces aux soins</h2><p>Le systeme de sante est fortement impacte par le conflit...</p>',
+	'2121427.webp',
+	'Procession et solidarite, impact humain du conflit',
 	'Consequences humanitaires de la guerre en Iran',
 	'Analyse de l''impact humanitaire du conflit en Iran : deplacements, acces aux soins, et aide internationale.',
 	1,
@@ -115,6 +119,8 @@ INSERT INTO articles (title, slug, excerpt, content, meta_title, meta_descriptio
 	'position-communaute-internationale-iran',
 	'Comment reagissent les grandes puissances face au conflit iranien ?',
 	'<p>La communaute internationale est divisee sur la marche a suivre concernant le conflit en Iran.</p><h2>Les positions occidentales</h2><p>Les pays occidentaux adoptent des approches variees...</p><h2>Le role de l''ONU</h2><p>Les Nations Unies tentent de faciliter un dialogue...</p>',
+	'position.webp',
+	'Rencontre diplomatique entre dirigeants, enjeux internationaux',
 	'Reactions internationales au conflit en Iran',
 	'Decouvrez les positions des grandes puissances et le role de l''ONU face au conflit en Iran.',
 	2,

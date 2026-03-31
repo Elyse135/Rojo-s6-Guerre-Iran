@@ -80,7 +80,7 @@ class Router
      */
     private function convertToRegex(string $pattern): string
     {
-        $pattern = preg_replace('/\{([a-zA-Z_]+)\}/', '([a-zA-Z0-9_-]+)', $pattern);
+        $pattern = preg_replace('/\{([a-zA-Z_]+)\}/', '([^/]+)', $pattern);
         return '#^' . $pattern . '$#';
     }
 

@@ -3,8 +3,12 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<meta name="robots" content="noindex, nofollow">
-	<title><?= $article ? 'Editer' : 'Creer' ?> un article - Administration</title>
+	
+	<meta name="description" content="<?= $article ? 'Modification' : 'Création' ?> d'article. Gérez le titre, le contenu, l'image et les métadonnées SEO.">
+	<title><?= $article ? 'Éditer' : 'Créer' ?> un article - Administration</title>
+	<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+	<link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+	<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='75' font-weight='bold'>⚙</text></svg>">
 	<link rel="stylesheet" href="<?= e(assetUrl('/admin/static/css/admin.css')) ?>">
 </head>
 <body>
@@ -15,7 +19,7 @@
 				<a href="/admin">Dashboard</a>
 				<a href="/admin/articles">Articles</a>
 				<a href="/admin/categories">Categories</a>
-				<a href="/" target="_blank">Voir le site</a>
+				<a href="/" target="_blank" rel="noopener noreferrer">Voir le site</a>
 				<a href="/admin/logout">Deconnexion</a>
 			</nav>
 		</div>
@@ -46,7 +50,6 @@
 					<label for="slug">Slug (URL)</label>
 					<input type="text" id="slug" name="slug"
 						   value="<?= e($article['slug'] ?? '') ?>">
-					<small>Laissez vide pour generer automatiquement</small>
 				</div>
 
 				<div class="form-group">
@@ -87,8 +90,6 @@
 						   value="<?= e($article['image_alt'] ?? '') ?>">
 				</div>
 
-				<h3 class="form-section-title">SEO</h3>
-
 				<div class="form-group">
 					<label for="meta_title">Meta Title</label>
 					<input type="text" id="meta_title" name="meta_title" maxlength="70"
@@ -118,7 +119,7 @@
 		</div>
 	</main>
 
-	<script src="https://cdnjs.cloudflare.com/ajax/libs/tinymce/6.8.6/tinymce.min.js" referrerpolicy="no-referrer"></script>
-	<script src="<?= e(assetUrl('/admin/static/js/article-form.js')) ?>"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/tinymce/6.8.6/tinymce.min.js" referrerpolicy="no-referrer" defer></script>
+	<script src="<?= e(assetUrl('/admin/static/js/article-form.js')) ?>" defer></script>
 </body>
 </html>

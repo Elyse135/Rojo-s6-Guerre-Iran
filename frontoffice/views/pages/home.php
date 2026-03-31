@@ -16,8 +16,12 @@
                     <p class="no-content">Aucun article publié pour le moment.</p>
                 <?php else: ?>
                     <div class="articles-grid">
-                        <?php foreach ($articles as $article): ?>
-                            <?php require VIEW_PATH . '/partials/article_card.php'; ?>
+                        <?php foreach ($articles as $index => $article): ?>
+                            <?php
+                                $imageLoading = $index === 0 ? 'eager' : 'lazy';
+                                $imagePriority = $index === 0 ? 'high' : '';
+                                require VIEW_PATH . '/partials/article_card.php';
+                            ?>
                         <?php endforeach; ?>
                     </div>
                 <?php endif; ?>

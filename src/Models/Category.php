@@ -76,7 +76,9 @@ class Category
             ':description' => $data['description'] ?? null
         ]);
 
-        if ($updated) {
+        $changed = $stmt->rowCount() > 0;
+
+        if ($changed) {
             Database::invalidateSelectCache();
         }
 
@@ -87,8 +89,9 @@ class Category
     {
         $stmt = $this->db->prepare("DELETE FROM categories WHERE id = :id");
         $deleted = $stmt->execute([':id' => $id]);
+        $changed = $stmt->rowCount() > 0;
 
-        if ($deleted) {
+        if ($changed) {
             Database::invalidateSelectCache();
         }
 

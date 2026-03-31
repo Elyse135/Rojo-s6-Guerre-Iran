@@ -210,43 +210,110 @@ class Request
         $targetWidth = max(1, (int) round($sourceWidth * $ratio));
         $targetHeight = max(1, (int) round($sourceHeight * $ratio));
 
-        $targetImage = imagecreatetruecolor($targetWidth, $targetHeight);
-        if (!$targetImage) {
-            imagedestroy($sourceImage);
-            return false;
-        }
+        $saveResized = function(int $w, int $h, string $dest, string $targetMime) use ($sourceImage, $sourceWidth, $sourceHeight): bool {
+            $targetImage = imagecreatetruecolor($w, $h);
+            if (!$targetImage) {
+                return false;
+            }
 
-        if (in_array($mime, ['image/png', 'image/webp'], true)) {
-            imagealphablending($targetImage, false);
-            imagesavealpha($targetImage, true);
-            $transparent = imagecolorallocatealpha($targetImage, 0, 0, 0, 127);
-            imagefilledrectangle($targetImage, 0, 0, $targetWidth, $targetHeight, $transparent);
-        }
+            if (in_array($targetMime, ['image/png', 'image/webp'], true)) {
+                imagealphablending($targetImage, false);
+                imagesavealpha($targetImage, true);
+                $transparent = imagecolorallocatealpha($targetImage, 0, 0, 0, 127);
+                imagefilledrectangle($targetImage, 0, 0, $w, $h, $transparent);
+            }
 
-        imagecopyresampled(
-            $targetImage,
-            $sourceImage,
-            0,
-            0,
-            0,
-            0,
-            $targetWidth,
-            $targetHeight,
-            $sourceWidth,
-            $sourceHeight
-        );
+            imagecopyresampled(
+                $targetImage,
+                $sourceImage,
+                0,
+                0,
+                0,
+                0,
+                $w,
+                $h,
+                $sourceWidth,
+                $sourceHeight
+            );
 
-        $saved = match ($mime) {
-            'image/jpeg' => imagejpeg($targetImage, $destination, 82),
-            'image/png'  => imagepng($targetImage, $destination, 7),
-            'image/webp' => function_exists('imagewebp') ? imagewebp($targetImage, $destination, 80) : false,
-            default => false
+            $saved = match ($targetMime) {
+                'image/jpeg' => imagejpeg($targetImage, $dest, 78),
+                'image/png'  => imagepng($targetImage, $dest, 7),
+                'image/webp' => function_exists('imagewebp') ? imagewebp($targetImage, $dest, 58) : false,
+                default => false
+            };
+
+            imagedestroy($targetImage);
+
+            return (bool) $saved;
         };
 
+        $saved = $saveResized($targetWidth, $targetHeight, $destination, $mime);
+
+        if ($saved) {
+            $variantWidths = [360, 485, 536, 670, 840, 1200, 1600];
+            foreach ($variantWidths as $width) {
+                if ($sourceWidth <= $width) {
+                    continue;
+                }
+                $ratio = $width / $sourceWidth;
+                $w = $width;
+                $h = max(1, (int) round($sourceHeight * $ratio));
+                $variantPath = $this->appendWidthSuffix($destination, $width);
+                $saveResized($w, $h, $variantPath, $mime);
+            }
+
+            if ($mime !== 'image/webp' && function_exists('imagewebp')) {
+                $webpPath = $this->changeExtension($destination, 'webp');
+                $saveResized($targetWidth, $targetHeight, $webpPath, 'image/webp');
+
+                foreach ($variantWidths as $width) {
+                    if ($sourceWidth <= $width) {
+                        continue;
+                    }
+                    $ratio = $width / $sourceWidth;
+                    $w = $width;
+                    $h = max(1, (int) round($sourceHeight * $ratio));
+                    $variantPath = $this->appendWidthSuffix($webpPath, $width);
+                    $saveResized($w, $h, $variantPath, 'image/webp');
+                }
+            }
+        }
+
         imagedestroy($sourceImage);
-        imagedestroy($targetImage);
 
         return (bool) $saved;
+    }
+
+    private function appendWidthSuffix(string $path, int $width): string
+    {
+        $info = pathinfo($path);
+        $dir = $info['dirname'] ?? '';
+        $filename = $info['filename'] ?? '';
+        $ext = $info['extension'] ?? '';
+
+        $name = $filename . '-w' . $width . ($ext !== '' ? '.' . $ext : '');
+
+        if ($dir === '' || $dir === '.') {
+            return $name;
+        }
+
+        return $dir . DIRECTORY_SEPARATOR . $name;
+    }
+
+    private function changeExtension(string $path, string $newExtension): string
+    {
+        $info = pathinfo($path);
+        $dir = $info['dirname'] ?? '';
+        $filename = $info['filename'] ?? '';
+
+        $name = $filename . '.' . ltrim($newExtension, '.');
+
+        if ($dir === '' || $dir === '.') {
+            return $name;
+        }
+
+        return $dir . DIRECTORY_SEPARATOR . $name;
     }
 
     /**

@@ -412,13 +412,18 @@ body {
     transition: var(--transition);
 }
 
-.share-twitter { background: #1da1f2; }
-.share-facebook { background: #1877f2; }
-.share-linkedin { background: #0a66c2; }
+.share-twitter { background: #0b5cad; }
+.share-facebook { background: #0b4ea2; }
+.share-linkedin { background: #004182; }
 
 .share-btn:hover {
     opacity: 0.9;
     transform: translateY(-2px);
+}
+
+.share-btn:focus-visible {
+    outline: 3px solid #111827;
+    outline-offset: 2px;
 }
 
 .category-header {
